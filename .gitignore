@@ -1,0 +1,12 @@
+# GitIgnore pour le projet Deep-in-System
+
+# Vagrant
+.vagrant/
+
+# Packer
+packer_cache/
+
+# Fichiers temporaires
+*.log
+*~
+.DS_Store

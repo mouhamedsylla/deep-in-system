@@ -1,0 +1,51 @@
+- name: Installer dépendances WordPress
+  apt:
+    name:
+      - nginx
+      - php-fpm
+      - php-mysql
+      - tar
+      - curl
+    state: present
+    update_cache: yes
+
+- name: Télécharger WordPress
+  shell: |
+    curl -L -o /tmp/wordpress.tar.gz "{{ wp_download_url }}"
+  args:
+    creates: /tmp/wordpress.tar.gz
+
+- name: Créer le répertoire WordPress si inexistant
+  file:
+    path: "{{ wp_root }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Extraire WordPress dans le répertoire cible
+  unarchive:
+    src: /tmp/wordpress.tar.gz
+    dest: "{{ wp_root }}"
+    remote_src: yes
+    owner: www-data
+    group: www-data
+    mode: '0755'
+    extra_opts: [--strip-components=1]
+
+- name: Créer wp-config.php
+  template:
+    src: wp-config.php.j2
+    dest: "{{ wp_root }}/wp-config.php"
+    owner: www-data
+    group: www-data
+    mode: '0640'
+
+- name: Remplacer le site Nginx par défaut avec WordPress
+  template:
+    src: nginx-site.conf.j2
+    dest: /etc/nginx/sites-available/default
+    owner: root
+    group: root
+    mode: '0644'
+  notify: restart nginx

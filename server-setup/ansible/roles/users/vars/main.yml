@@ -1,0 +1,13 @@
+users:
+  - name: luffy
+    groups: sudo
+    password: "luffy"
+    ssh_key: "luffy_key.pub"
+    password_auth: false
+    pubkey_auth: true
+
+  - name: zoro
+    groups: ""
+    password: "zoro"
+    password_auth: true
+    pubkey_auth: false

@@ -1,0 +1,35 @@
+- name: Modifier le port SSH
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?Port'
+    line: 'Port 2222'
+  notify: restart ssh
+
+- name: Installer ufw
+  apt:
+    name: ufw
+    state: present
+    update_cache: yes
+
+- name: Définir politique par défaut pour ufw
+  ufw:
+    state: enabled
+    policy: deny
+
+- name: Autoriser SSH sur le port 2222
+  ufw:
+    rule: allow
+    port: 2222
+    proto: tcp
+
+- name: Autoriser HTTP (Nginx)
+  ufw:
+    rule: allow
+    port: 80
+    proto: tcp
+
+- name: Autoriser FTP
+  ufw:
+    rule: allow
+    port: 21
+    proto: tcp

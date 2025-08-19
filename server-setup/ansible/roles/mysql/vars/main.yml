@@ -1,0 +1,4 @@
+mysql_root_password: "VerySrongP@22w07d"
+wordpress_db_name: "wordpress_db"
+wordpress_db_user: "wp_user"
+wordpress_db_password: "Password1234!"

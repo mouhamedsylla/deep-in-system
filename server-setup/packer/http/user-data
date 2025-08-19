@@ -1,0 +1,101 @@
+#cloud-config
+autoinstall:
+  version: 1
+
+  # Informations d'identité
+  identity:
+    hostname: mouhamsylla-host
+    username: ahmed
+    password: "$6$93Q9cpFEoZEXfF.N$54St9squvHjbh/lZq1p07tCjwwoakwSBBFAAacy/VdBHBjxcT92BjZbx3U2AtCH2yFmrxCkuF1hnwxFkL/NC/0"
+
+  # Configuration utilisateur
+  user-data:
+    users:
+      - name: ahmed
+        sudo: ALL=(ALL) NOPASSWD:ALL
+        shell: /bin/bash
+        lock_passwd: false
+        ssh_authorized_keys:
+          - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCzI8HphcjFdfncldJj69FQ+rfEr3hg7ji6zQ0uuDVPc1XitTDV2eIRHrWitB0UnLuOAriRNRTGaYNdmlcT2Jufxp8b6vheKJLV8+/Az7usQ3QSMrgk8fzmilSbC+JRbcsnH4rSy3ur83Twhmz1cxdd4HW5xpooS2Vf3eoIjY4SQGib+L/29m8PgAwMGVTzJYuD619+ul5lpx5rptuK85QuVnMaRBm1C8nB8c/+zkU2atksbw3KgecAilRvlt/SBbAVoGXpOXEGb1vzbXAzw+ZaSN7z/ohGTnEvb5OPPoHlSKNHyBWFOxbaLruuAYITksyFhwIgqDntEYoOXSOPQzaXhDIViwqZ/1+PciDnaTMR/EZWGywEzviAVX+nne5+RLy1M5HgxH4Cz48RbX8l+9Auqroz0TfF/TmNX9n60I57ABHR2UutZAZeB7VJ+Sg/tHiWc+/G3e0Q9sOv3DdQ7NGs/dr6etHl0LiMll+Zf8/uU4vpfTAZxsiAhtpCrCzLBcVfqrTWmtqbZd2jcgAfOWcTlHBnFoPkdfQxdTF9m7WEFRL0oTUSiWTaxOR2g10ngaoH+NJCEd9KiXJkRyWwVMgPA7vUD0mOnoZK9Mew+bWGYNoM5Dp/GVS3PvkaBThUhRsIW/nsqydjzx3MwE/f0dGKXk0zPik0tqMTH5qrb4PNgw== syllamouhamed99@gmail.com"
+
+  # Configuration SSH
+  ssh:
+    install-server: true
+    allow-pw: false
+
+  # Configuration de stockage manuelle corrigée
+  storage:
+    config:
+      # Disque principal
+      - type: disk
+        id: disk-sda
+        ptable: gpt
+        wipe: superblock-recursive
+        grub_device: true
+
+      # Partition boot/EFI (nécessaire pour UEFI)
+      - type: partition
+        id: partition-0
+        device: disk-sda
+        size: 512M
+        flag: boot
+      - type: format
+        id: format-0
+        fstype: fat32
+        volume: partition-0
+      - type: mount
+        id: mount-0
+        device: format-0
+        path: /boot/efi
+
+      # Partition swap
+      - type: partition
+        id: partition-1
+        device: disk-sda
+        size: 4G
+      - type: format
+        id: format-1
+        fstype: swap
+        volume: partition-1
+
+      # Partition root
+      - type: partition
+        id: partition-2
+        device: disk-sda
+        size: 15G
+      - type: format
+        id: format-2
+        fstype: ext4
+        volume: partition-2
+      - type: mount
+        id: mount-2
+        device: format-2
+        path: /
+
+      # Partition home
+      - type: partition
+        id: partition-3
+        device: disk-sda
+        size: 5G
+      - type: format
+        id: format-3
+        fstype: ext4
+        volume: partition-3
+      - type: mount
+        id: mount-3
+        device: format-3
+        path: /home
+
+      # Partition backup (reste de l'espace)
+      - type: partition
+        id: partition-4
+        device: disk-sda
+        size: -1
+      - type: format
+        id: format-4
+        fstype: ext4
+        volume: partition-4
+      - type: mount
+        id: mount-4
+        device: format-4
+        path: /backup

@@ -1,0 +1,14 @@
+- name: Configuration automatisée du serveur Ubuntu
+  hosts: all
+  become: true
+  vars:
+    ansible_become_password: "ahmed1234"
+    ansible_python_interpreter: /usr/bin/python3
+  roles:
+    - network
+    - users
+    - ftp
+    - mysql
+    - wordpress
+    - security
+    - backup

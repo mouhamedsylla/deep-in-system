@@ -1,0 +1,56 @@
+- name: Installer les dépendances Python pour MySQL
+  apt:
+    name:
+      - python3-pip
+      - python3-pymysql
+    state: present
+    update_cache: yes
+
+- name: Installer MySQL server
+  apt:
+    name: mysql-server
+    state: present
+    update_cache: yes
+
+- name: Assurer que MySQL est en marche
+  service:
+    name: mysql
+    state: started
+    enabled: yes
+
+- name: Définir le mot de passe root
+  mysql_user:
+    name: root
+    host: localhost
+    password: "{{ mysql_root_password }}"
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+  become: true
+
+- name: Supprimer accès root depuis l’extérieur
+  mysql_user:
+    name: root
+    host: "{{ item }}"
+    state: absent
+    login_user: root
+    login_password: "{{ mysql_root_password }}"
+  loop:
+    - "{{ ansible_hostname }}"
+    - "%"
+    - "127.0.0.1"
+
+- name: Créer base WordPress
+  mysql_db:
+    name: "{{ wordpress_db_name }}"
+    state: present
+    login_user: root
+    login_password: "{{ mysql_root_password }}"
+
+- name: Créer utilisateur WordPress
+  mysql_user:
+    name: "{{ wordpress_db_user }}"
+    password: "{{ wordpress_db_password }}"
+    priv: "{{ wordpress_db_name }}.*:ALL"
+    host: localhost
+    state: present
+    login_user: root
+    login_password: "{{ mysql_root_password }}"

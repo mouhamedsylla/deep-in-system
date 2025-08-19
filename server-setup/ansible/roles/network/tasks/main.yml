@@ -1,0 +1,15 @@
+- name: Supprimer la configuration réseau par défaut (cloud-init)
+  file:
+    path: /etc/netplan/50-cloud-init.yaml
+    state: absent
+
+- name: Déployer configuration Netplan
+  template:
+    src: netplan.yaml.j2
+    dest: /etc/netplan/01-netcfg.yaml
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Appliquer Netplan
+  command: netplan apply

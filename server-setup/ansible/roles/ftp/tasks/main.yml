@@ -1,0 +1,43 @@
+- name: Installer vsftpd
+  apt:
+    name: vsftpd
+    state: present
+    update_cache: yes
+
+- name: Copier le fichier de configuration vsftpd
+  template:
+    src: vsftpd.conf.j2
+    dest: /etc/vsftpd.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Redémarrer vsftpd
+
+- name: Déployer la liste des utilisateurs FTP autorisés
+  copy:
+    src: vsftpd.userlist
+    dest: /etc/vsftpd.userlist
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Create FTP user nami
+  user:
+    name: nami
+    shell: /usr/sbin/nologin
+    create_home: yes
+    home: /home/nami
+    password: "{{ 'nami' | password_hash('sha512') }}"
+
+- name: Ensure /usr/sbin/nologin is in /etc/shells
+  lineinfile:
+    path: /etc/shells
+    line: /usr/sbin/nologin
+    state: present
+
+- name: S'assurer que le service vsftpd est actif
+  service:
+    name: vsftpd
+    state: started
+    enabled: yes
+

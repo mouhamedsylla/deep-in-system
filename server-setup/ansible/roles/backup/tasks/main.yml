@@ -1,0 +1,31 @@
+- name: Copier le script de backup WordPress
+  copy:
+    src: wordpress_backup.sh
+    dest: /usr/local/bin/wordpress_backup.sh
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Créer le répertoire de backup si inexistant
+  file:
+    path: /backup
+    state: directory
+    owner: nami
+    group: nami
+    mode: '0755'
+
+- name: S'assurer que le fichier de log existe
+  file:
+    path: /var/log/backup.log
+    state: touch
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Ajouter cron job pour WordPress backup
+  cron:
+    name: "Sauvegarde quotidienne WordPress"
+    user: root
+    minute: 0
+    hour: 0
+    job: "/usr/local/bin/wordpress_backup.sh >> /var/log/backup.log 2>&1"

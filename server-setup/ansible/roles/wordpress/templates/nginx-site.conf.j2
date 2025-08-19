@@ -1,0 +1,26 @@
+server {
+    listen 80;
+    server_name _;
+
+    root {{ wp_root }};
+    index index.php index.html;
+
+    # Bloquer l'accès direct à wp-config.php
+    location ~ /wp-config.php {
+        deny all;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    # Gestion PHP via PHP-FPM
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/var/run/php/php8.3-fpm.sock;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+}
