@@ -1,0 +1,1 @@
+sha1sum deep-in-system.vdi deep-in-system.vbox | sha1sum > deep-in-system-toaudit.sha1
